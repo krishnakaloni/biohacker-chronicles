@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biohacker Chronicles — The Peptide & Compound RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --gold: #C8A84B;
+  --gold-light: #E8C96A;
+  --gold-dim: #8B6F2A;
+  --gold-glow: rgba(200,168,75,0.15);
+  --deep: #080A0F;
+  --panel: #0D1018;
+  --panel2: #121620;
+  --panel3: #1A1F2E;
+  --panel4: #222840;
+  --border: rgba(200,168,75,0.18);
+  --border-bright: rgba(200,168,75,0.55);
+  --text: #F0EAD6;
+  --text-mid: #9A8C6E;
+  --text-dim: #4A4230;
+  --teal: #2DD4BF;
+  --blue: #60A5FA;
+  --red: #F87171;
+  --purple: #C084FC;
+  --green: #4ADE80;
+  --orange: #FB923C;
+  --pink: #F472B6;
+  --r: 8px;
+  --r-lg: 14px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--deep);
+  font-family: 'Crimson Pro', Georgia, serif;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ===== BACKGROUND ===== */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 20%, rgba(200,168,75,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 85% 80%, rgba(45,212,191,0.03) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 30% at 50% 50%, rgba(96,165,250,0.02) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+
+/* Grain */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 200px;
+  pointer-events: none; z-index: 1; opacity: 0.6;
+}
+
+#app { position: relative; z-index: 2; }
+
+/* ===== SCREENS ===== */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; animation: fadeUp 0.5s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+
+/* ===== NAV ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 40px;
+  background: rgba(8,10,15,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 4px;
+  color: var(--gold); text-transform: uppercase;
+}
+.nav-actions { display: flex; gap: 10px; align-items: center; }
+.nav-xp {
+  font-family: 'Cinzel', serif; font-size: 11px; color: var(--text-mid);
+  letter-spacing: 2px; padding: 6px 14px;
+  border: 1px solid var(--border); border-radius: 20px;
+}
+.nav-xp span { color: var(--gold); }
+
+/* ===== HERO ===== */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 120px 40px 80px;
+  position: relative;
+}
+
+.hero-ornament {
+  width: 300px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), var(--gold), var(--gold-dim), transparent);
+  margin: 24px auto;
+}
+.hero-ornament-sm {
+  width: 120px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  margin: 16px auto;
+}
+
+.hero-tag {
+  font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 5px;
+  color: var(--gold-dim); text-transform: uppercase; margin-bottom: 20px;
+}
+
+h1.main-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(38px, 7vw, 86px);
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1.1;
+  letter-spacing: 2px;
+  text-shadow: 0 0 80px rgba(200,168,75,0.25);
+}
+
+.hero-subtitle {
+  font-family: 'Crimson Pro', serif;
+  font-size: clamp(16px, 2.5vw, 22px);
+  font-style: italic; font-weight: 300;
+  color: var(--text-mid);
+  max-width: 560px;
+  line-height: 1.6;
+  margin: 0 auto;
+}
+
+.hero-disclaimer {
+  max-width: 600px; margin: 32px auto 0;
+  padding: 14px 20px;
+  background: rgba(248,113,113,0.07);
+  border: 1px solid rgba(248,113,113,0.25);
+  border-radius: var(--r);
+  font-size: 13px; color: #FCA5A5; line-height: 1.6;
+}
+.hero-disclaimer strong { color: var(--red); }
+
+.btn-hero {
+  display: inline-block;
+  margin-top: 40px;
+  padding: 18px 52px;
+  background: transparent;
+  border: 1px solid var(--gold);
+  border-radius: var(--r);
+  font-family: 'Cinzel', serif;
+  font-size: 14px; letter-spacing: 3px;
+  color: var(--gold); cursor: pointer;
+  transition: all 0.3s;
+  position: relative; overflow: hidden;
+}
+.btn-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--gold-glow);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s;
+}
+.btn-hero:hover::before { transform: scaleX(1); }
+.btn-hero:hover { box-shadow: 0 0 30px rgba(200,168,75,0.2); }
+.btn-hero span { position: relative; }
+
+/* Floating particles */
+.particle {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: float linear infinite;
+  opacity: 0;
+}
+@keyframes float {
+  0% { opacity:0; transform:translateY(0) scale(0); }
+  10% { opacity:0.6; }
+  90% { opacity:0.3; }
+  100% { opacity:0; transform:translateY(-300px) scale(1.5); }
+}
+
+/* ===== SECTION LABELS ===== */
+.section-label {
+  font-family: 'Cinzel', serif; font-size: 10px;
+  letter-spacing: 4px; color: var(--gold-dim);
+  text-transform: uppercase; margin-bottom: 16px;
+}
+
+/* ===== PAGE CONTAINER ===== */
+.page {
+  max-width: 900px; margin: 0 auto;
+  padding: 100px 40px 80px;
+}
+@media(max-width:600px) { .page { padding: 90px 20px 60px; } }
+
+/* ===== CHARACTER CREATION ===== */
+.creation-title {
+  font-family: 'Cinzel', serif; font-size: 28px;
+  color: var(--gold); text-align: center; margin-bottom: 8px;
+}
+.creation-sub {
+  text-align: center; font-style: italic; color: var(--text-mid);
+  font-size: 16px; margin-bottom: 40px;
+}
+
+.goal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px; margin-bottom: 36px;
+}
+.goal-card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 24px 20px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative; overflow: hidden;
+}
+.goal-card::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--gold-glow);
+  opacity: 0; transition: opacity 0.25s;
+}
+.goal-card:hover::after { opacity: 1; }
+.goal-card:hover { border-color: var(--border-bright); transform: translateY(-3px); }
+.goal-card.selected { border-color: var(--gold); background: rgba(200,168,75,0.06); }
+.goal-card.selected::after { opacity: 1; }
+.goal-card .gc-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+.goal-card .gc-name {
+  font-family: 'Cinzel', serif; font-size: 15px;
+  color: var(--gold); margin-bottom: 6px;
+}
+.goal-card .gc-desc { font-size: 14px; color: var(--text-mid); font-style: italic; line-height: 1.4; }
+.goal-card .gc-check {
+  position: absolute; top: 14px; right: 14px;
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 1px solid var(--border-bright);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--gold);
+  background: transparent; transition: all 0.2s;
+}
+.goal-card.selected .gc-check { background: var(--gold); color: var(--deep); border-color: var(--gold); }
+
+.exp-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px; margin-bottom: 36px;
+}
+.exp-card {
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px 16px;
+  cursor: pointer; transition: all 0.2s; text-align: center;
+}
+.exp-card:hover { border-color: var(--border-bright); }
+.exp-card.selected { border-color: var(--gold); background: rgba(200,168,75,0.06); }
+.exp-card .ec-name { font-family: 'Cinzel', serif; font-size: 14px; color: var(--gold); margin-bottom: 4px; }
+.exp-card .ec-desc { font-size: 12px; color: var(--text-mid); }
+
+.btn-begin {
+  width: 100%; padding: 18px;
+  background: transparent; border: 1px solid var(--gold);
+  border-radius: var(--r);
+  font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: 3px;
+  color: var(--gold); cursor: pointer; transition: all 0.25s;
+}
+.btn-begin:hover:not(:disabled) { background: var(--gold-glow); box-shadow: 0 0 30px rgba(200,168,75,0.15); }
+.btn-begin:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ===== HUB ===== */
+.char-banner {
+  display: flex; align-items: center; gap: 24px;
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 28px;
+  margin-bottom: 24px;
+}
+.char-avatar-ring {
+  width: 80px; height: 80px; flex-shrink: 0;
+  border-radius: 50%; border: 2px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; background: var(--panel3);
+  box-shadow: 0 0 20px rgba(200,168,75,0.15);
+}
+.char-info { flex: 1; }
+.char-info h2 { font-family: 'Cinzel', serif; font-size: 22px; color: var(--gold); }
+.char-info .char-class { font-size: 14px; color: var(--text-mid); font-style: italic; margin-top: 2px; }
+.xp-wrap { margin-top: 12px; }
+.xp-label { font-size: 12px; color: var(--text-dim); font-family: 'Cinzel', serif; letter-spacing: 1px; margin-bottom: 4px; }
+.xp-track { height: 5px; background: var(--panel3); border-radius: 3px; overflow: hidden; }
+.xp-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); border-radius: 3px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px;
+  text-align: center;
+}
+.stat-card .sv { font-family: 'Cinzel', serif; font-size: 28px; color: var(--gold); }
+.stat-card .sl { font-size: 11px; color: var(--text-dim); letter-spacing: 2px; font-family: 'Cinzel', serif; margin-top: 4px; }
+
+.mode-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.mode-card {
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 28px 22px;
+  cursor: pointer; transition: all 0.25s; text-align: center;
+  position: relative; overflow: hidden;
+}
+.mode-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  transform: scaleX(0); transition: transform 0.3s;
+}
+.mode-card:hover::before { transform: scaleX(1); }
+.mode-card:hover { border-color: var(--border-bright); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+.mode-icon { font-size: 36px; margin-bottom: 14px; }
+.mode-name { font-family: 'Cinzel', serif; font-size: 15px; color: var(--gold); margin-bottom: 8px; }
+.mode-desc { font-size: 13px; color: var(--text-mid); font-style: italic; line-height: 1.5; }
+
+/* ===== VAULT ===== */
+.vault-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 28px; flex-wrap: wrap;
+}
+.vault-title { font-family: 'Cinzel', serif; font-size: 20px; color: var(--gold); flex: 1; min-width: 200px; }
+.back-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 18px; background: transparent;
+  border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text-mid); font-family: 'Cinzel', serif;
+  font-size: 11px; letter-spacing: 2px; cursor: pointer;
+  transition: all 0.2s;
+}
+.back-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+.type-tabs {
+  display: flex; gap: 6px; margin-bottom: 24px;
+  border-bottom: 1px solid var(--border); padding-bottom: 0;
+}
+.type-tab {
+  padding: 10px 20px; cursor: pointer;
+  font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 2px;
+  color: var(--text-mid); border-bottom: 2px solid transparent;
+  transition: all 0.2s; margin-bottom: -1px;
+}
+.type-tab:hover { color: var(--text); }
+.type-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.compound-card {
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); margin-bottom: 12px;
+  overflow: hidden; transition: border-color 0.2s;
+}
+.compound-card:hover { border-color: rgba(200,168,75,0.35); }
+.compound-card.expanded { border-color: var(--gold); }
+
+.compound-head {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 20px 22px; cursor: pointer; gap: 12px;
+}
+.compound-left { flex: 1; }
+.compound-name { font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold); }
+.compound-tagline { font-size: 14px; color: var(--text-mid); font-style: italic; margin-top: 3px; }
+.compound-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+.type-badge {
+  font-size: 10px; padding: 4px 12px; border-radius: 20px;
+  font-family: 'Cinzel', serif; letter-spacing: 1px; white-space: nowrap;
+}
+.badge-peptide { background: rgba(45,212,191,0.1); color: var(--teal); border: 1px solid rgba(45,212,191,0.3); }
+.badge-steroid { background: rgba(192,132,252,0.1); color: var(--purple); border: 1px solid rgba(192,132,252,0.3); }
+.badge-sarm { background: rgba(251,146,60,0.1); color: var(--orange); border: 1px solid rgba(251,146,60,0.3); }
+
+.expand-icon { color: var(--gold-dim); font-size: 18px; transition: transform 0.3s; }
+.compound-card.expanded .expand-icon { transform: rotate(180deg); }
+
+.compound-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.compound-card.expanded .compound-body { max-height: 1000px; }
+
+.compound-inner {
+  padding: 0 22px 22px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.detail-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-bottom: 18px;
+}
+@media(max-width:500px) { .detail-grid { grid-template-columns: 1fr; } }
+.di-label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 5px; }
+.di-value { font-size: 14px; color: var(--text); line-height: 1.55; }
+
+.effects-wrap { margin-bottom: 14px; }
+.effect-chip {
+  display: inline-block; margin: 3px;
+  padding: 4px 12px; border-radius: 20px; font-size: 12px;
+}
+.chip-pos { background: rgba(74,222,128,0.08); color: var(--green); border: 1px solid rgba(74,222,128,0.2); }
+.chip-neg { background: rgba(248,113,113,0.08); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+
+.edu-box {
+  background: rgba(96,165,250,0.05);
+  border-left: 3px solid rgba(96,165,250,0.4);
+  padding: 12px 16px; border-radius: 0 8px 8px 0;
+  font-size: 14px; color: #93C5FD; line-height: 1.65;
+}
+
+/* ===== QUIZ ===== */
+.quiz-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 28px; flex-wrap: wrap; gap: 12px;
+}
+.quiz-prog-track {
+  flex: 1; height: 3px; background: var(--panel3);
+  border-radius: 2px; min-width: 200px;
+}
+.quiz-prog-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width 0.4s; }
+.quiz-num { font-family: 'Cinzel', serif; font-size: 12px; color: var(--gold); letter-spacing: 2px; white-space: nowrap; }
+
+.quiz-panel {
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 32px; margin-bottom: 16px;
+}
+.quiz-q {
+  font-size: 20px; line-height: 1.55; color: var(--text);
+  font-style: italic; margin-bottom: 28px;
+  font-weight: 300;
+}
+.quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+.quiz-opt {
+  padding: 16px 20px; cursor: pointer;
+  background: var(--panel3); border: 1px solid var(--border);
+  border-radius: var(--r); font-size: 15px; color: var(--text-mid);
+  transition: all 0.2s; display: flex; align-items: center; gap: 14px;
+}
+.quiz-opt:hover:not(.disabled) { border-color: rgba(200,168,75,0.4); color: var(--text); background: var(--panel4); }
+.quiz-opt .opt-letter {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid var(--border); display: flex;
+  align-items: center; justify-content: center;
+  font-family: 'Cinzel', serif; font-size: 11px; color: var(--gold-dim);
+  flex-shrink: 0; transition: all 0.2s;
+}
+.quiz-opt.correct { border-color: var(--green); background: rgba(74,222,128,0.06); color: var(--green); }
+.quiz-opt.correct .opt-letter { background: var(--green); color: var(--deep); border-color: var(--green); }
+.quiz-opt.wrong { border-color: var(--red); background: rgba(248,113,113,0.06); color: var(--red); }
+.quiz-opt.wrong .opt-letter { background: var(--red); color: var(--deep); border-color: var(--red); }
+.quiz-opt.disabled { cursor: not-allowed; }
+.quiz-feedback {
+  padding: 16px 20px; border-radius: var(--r);
+  font-size: 14px; line-height: 1.65;
+  margin-top: 16px; display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.2); color: #86EFAC; }
+.quiz-feedback.wrong { background: rgba(248,113,113,0.06); border: 1px solid rgba(248,113,113,0.2); color: #FCA5A5; }
+
+.btn-next {
+  width: 100%; padding: 16px;
+  background: transparent; border: 1px solid var(--border-bright);
+  border-radius: var(--r); font-family: 'Cinzel', serif;
+  font-size: 14px; letter-spacing: 2px; color: var(--gold);
+  cursor: pointer; transition: all 0.2s; display: none;
+}
+.btn-next:hover { background: var(--gold-glow); border-color: var(--gold); }
+.btn-next.show { display: block; }
+
+/* ===== MATCH GAME ===== */
+.match-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.match-score-display { font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold); letter-spacing: 2px; }
+
+.match-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+@media(max-width:540px) { .match-layout { grid-template-columns: 1fr; } }
+.match-col-head { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 3px; color: var(--gold-dim); text-align: center; margin-bottom: 10px; }
+.match-items { display: flex; flex-direction: column; gap: 8px; }
+.match-item {
+  padding: 14px 16px; background: var(--panel2);
+  border: 1px solid var(--border); border-radius: var(--r);
+  cursor: pointer; font-size: 14px; color: var(--text-mid);
+  transition: all 0.2s; text-align: center;
+  min-height: 60px; display: flex; align-items: center; justify-content: center;
+  line-height: 1.4;
+}
+.match-item:hover { border-color: rgba(200,168,75,0.4); color: var(--text); }
+.match-item.selected { border-color: var(--gold); color: var(--gold); background: rgba(200,168,75,0.06); }
+.match-item.matched { border-color: var(--green); color: var(--green); background: rgba(74,222,128,0.05); cursor: default; }
+.match-item.flash-wrong { border-color: var(--red); background: rgba(248,113,113,0.06); }
+
+/* ===== RESULTS ===== */
+.results-center { text-align: center; padding: 60px 40px; max-width: 600px; margin: 0 auto; }
+.result-title { font-family: 'Cinzel', serif; font-size: 32px; color: var(--gold); margin-bottom: 8px; }
+.result-subtitle { font-size: 17px; color: var(--text-mid); font-style: italic; }
+.result-points {
+  margin: 40px auto;
+  background: var(--panel2); border: 1px solid var(--border-bright);
+  border-radius: var(--r-lg); padding: 40px;
+  display: inline-block; min-width: 240px;
+}
+.result-pts-num { font-family: 'Cinzel', serif; font-size: 56px; color: var(--gold); }
+.result-pts-label { font-size: 12px; color: var(--text-dim); letter-spacing: 3px; font-family: 'Cinzel', serif; }
+.result-message { font-size: 17px; color: var(--text-mid); font-style: italic; line-height: 1.65; max-width: 480px; margin: 0 auto 40px; }
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 999;
+  background: var(--panel2); border: 1px solid var(--border-bright);
+  border-radius: var(--r); padding: 14px 22px;
+  font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  transform: translateY(20px); opacity: 0;
+  transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+  pointer-events: none; max-width: 280px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--deep); }
+::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px) {
+  nav { padding: 14px 20px; }
+  .nav-logo { font-size: 11px; letter-spacing: 3px; }
+  h1.main-title { font-size: 36px; }
+  .exp-row { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .char-banner { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <div id="toast"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Biohacker Chronicles</div>
+    <div class="nav-actions">
+      <div class="nav-xp" id="nav-xp" style="display:none">XP: <span id="nav-xp-val">0</span></div>
+      <button class="back-btn" id="nav-hub-btn" style="display:none" onclick="showScreen('screen-hub')">⌂ BASE CAMP</button>
+    </div>
+  </nav>
+
+  <!-- ======= SCREEN: LANDING ======= -->
+  <div class="screen active" id="screen-landing">
+
+    <!-- Particles -->
+    <div id="particles" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;"></div>
+
+    <div id="hero">
+      <div class="hero-tag">Enter the world of biochemical mastery</div>
+      <h1 class="main-title">BIOHACKER<br>CHRONICLES</h1>
+      <div class="hero-ornament"></div>
+      <p class="hero-subtitle">An RPG journey through peptides, steroids, and research compounds — master the science, level your knowledge</p>
+      <div class="hero-ornament-sm"></div>
+
+      <div class="hero-disclaimer">
+        <strong>Educational purposes only.</strong> This game contains information about research compounds for learning. Nothing here is medical advice. Always consult a licensed physician before using any compound.
+      </div>
+
+      <button class="btn-hero" onclick="showScreen('screen-create')"><span>BEGIN YOUR JOURNEY ›</span></button>
+    </div>
+
+    <!-- Features strip -->
+    <div style="background:var(--panel);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:40px;">
+      <div style="max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px;text-align:center;">
+        <div>
+          <div style="font-size:32px;margin-bottom:10px;">📖</div>
+          <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold);margin-bottom:6px;">Compound Vault</div>
+          <div style="font-size:13px;color:var(--text-mid);font-style:italic;line-height:1.5">Study 23+ compounds matched to your fitness goal with full mechanism breakdowns</div>
+        </div>
+        <div>
+          <div style="font-size:32px;margin-bottom:10px;">⚔️</div>
+          <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold);margin-bottom:6px;">Knowledge Trials</div>
+          <div style="font-size:13px;color:var(--text-mid);font-style:italic;line-height:1.5">Quiz yourself on biochemistry, half-lives, mechanisms, and research data</div>
+        </div>
+        <div>
+          <div style="font-size:32px;margin-bottom:10px;">🔮</div>
+          <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold);margin-bottom:6px;">Compound Match</div>
+          <div style="font-size:13px;color:var(--text-mid);font-style:italic;line-height:1.5">Match compounds to their primary effects in a memory-style challenge</div>
+        </div>
+        <div>
+          <div style="font-size:32px;margin-bottom:10px;">🧬</div>
+          <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold);margin-bottom:6px;">6 Goal Paths</div>
+          <div style="font-size:13px;color:var(--text-mid);font-style:italic;line-height:1.5">Muscle, fat loss, recovery, performance, hormones, and cognition archetypes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SCREEN: CHARACTER CREATE ======= -->
+  <div class="screen" id="screen-create">
+    <div class="page">
+      <div class="hero-ornament-sm"></div>
+      <div class="creation-title">Forge Your Character</div>
+      <p class="creation-sub">Choose your path and experience level to begin</p>
+
+      <p class="section-label">Select your primary goal</p>
+      <div class="goal-grid" id="goal-grid"></div>
+
+      <p class="section-label">Your experience level</p>
+      <div class="exp-row" id="exp-row"></div>
+
+      <button class="btn-begin" id="btn-begin" disabled onclick="beginJourney()">
+        BEGIN YOUR JOURNEY ›
+      </button>
+    </div>
+  </div>
+
+  <!-- ======= SCREEN: HUB ======= -->
+  <div class="screen" id="screen-hub">
+    <div class="page">
+      <div class="char-banner">
+        <div class="char-avatar-ring" id="char-avatar">⚗️</div>
+        <div class="char-info">
+          <h2 id="char-name">The Seeker</h2>
+          <div class="char-class" id="char-class">Novice Biohacker</div>
+          <div class="xp-wrap">
+            <div class="xp-label">KNOWLEDGE XP — <span id="xp-text">0</span> / 300</div>
+            <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="sv" id="s-compounds">0</div><div class="sl">COMPOUNDS STUDIED</div></div>
+        <div class="stat-card"><div class="sv" id="s-quizzes">0</div><div class="sl">TRIALS PASSED</div></div>
+        <div class="stat-card"><div class="sv" id="s-matches">0</div><div class="sl">MATCHES WON</div></div>
+      </div>
+
+      <p class="section-label">Choose your training</p>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="showScreen('screen-vault')">
+          <div class="mode-icon">📖</div>
+          <div class="mode-name">Compound Vault</div>
+          <div class="mode-desc">Study compounds tailored to your chosen goal path</div>
+        </div>
+        <div class="mode-card" onclick="launchQuiz()">
+          <div class="mode-icon">⚔️</div>
+          <div class="mode-name">Knowledge Trial</div>
+          <div class="mode-desc">5 questions drawn from the compound knowledge bank</div>
+        </div>
+        <div class="mode-card" onclick="launchMatch()">
+          <div class="mode-icon">🔮</div>
+          <div class="mode-name">Compound Match</div>
+          <div class="mode-desc">Match each compound to its primary effect</div>
+        </div>
+        <div class="mode-card" onclick="showScreen('screen-create')">
+          <div class="mode-icon">🔄</div>
+          <div class="mode-name">Switch Goal</div>
+          <div class="mode-desc">Reforge your character path</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SCREEN: VAULT ======= -->
+  <div class="screen" id="screen-vault">
+    <div class="page">
+      <div class="vault-header">
+        <button class="back-btn" onclick="showScreen('screen-hub')">‹ BACK</button>
+        <div class="vault-title" id="vault-title">Compound Vault</div>
+      </div>
+      <div class="type-tabs" id="type-tabs"></div>
+      <div id="vault-list"></div>
+    </div>
+  </div>
+
+  <!-- ======= SCREEN: QUIZ ======= -->
+  <div class="screen" id="screen-quiz">
+    <div class="page" style="max-width:700px">
+      <div class="vault-header">
+        <button class="back-btn" onclick="showScreen('screen-hub')">‹ BACK</button>
+      </div>
+      <div class="quiz-meta">
+        <div class="quiz-prog-track"><div class="quiz-prog-fill" id="qpfill" style="width:20%"></div></div>
+        <div class="quiz-num">Q<span id="q-num">1</span> / 5</div>
+      </div>
+      <div class="quiz-panel">
+        <div class="quiz-q" id="quiz-q"></div>
+        <div class="quiz-opts" id="quiz-opts"></div>
+        <div class="quiz-feedback" id="quiz-fb"></div>
+      </div>
+      <button class="btn-next" id="btn-next" onclick="nextQ()">NEXT ›</button>
+    </div>
+  </div>
+
+  <!-- ======= SCREEN: MATCH ======= -->
+  <div class="screen" id="screen-match">
+    <div class="page" style="max-width:780px">
+      <div class="vault-header">
+        <button class="back-btn" onclick="showScreen('screen-hub')">‹ BACK</button>
+      </div>
+      <div class="match-meta">
+        <p class="section-label" style="margin:0">Match compound → effect</p>
+        <div class="match-score-display">Matched: <span id="match-count">0</span> / 6</div>
+      </div>
+      <div class="match-layout">
+        <div>
+          <div class="match-col-head">COMPOUNDS</div>
+          <div class="match-items" id="match-left"></div>
+        </div>
+        <div>
+          <div class="match-col-head">PRIMARY EFFECTS</div>
+          <div class="match-items" id="match-right"></div>
+        </div>
+      </div>
+      <button class="btn-next" id="btn-match-done" onclick="matchFinish()">CLAIM REWARDS ›</button>
+    </div>
+  </div>
+
+  <!-- ======= SCREEN: RESULTS ======= -->
+  <div class="screen" id="screen-results">
+    <div class="page">
+      <div class="results-center">
+        <div class="hero-ornament-sm"></div>
+        <div class="result-title" id="res-title">Trial Complete</div>
+        <div class="result-subtitle" id="res-sub">You have grown stronger</div>
+        <div class="result-points">
+          <div class="result-pts-num" id="res-pts">0</div>
+          <div class="result-pts-label">XP EARNED</div>
+        </div>
+        <div class="result-message" id="res-msg"></div>
+        <button class="btn-begin" onclick="showScreen('screen-hub')">RETURN TO BASE CAMP ›</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+// =================== DATA ===================
+const GOALS = [
+  {id:'muscle',icon:'💪',name:'Muscle & Strength',desc:'Maximize mass and raw power',avatar:'🏋️',cls:'Iron Archon',color:'#FB923C'},
+  {id:'fat',icon:'🔥',name:'Fat Loss & Shred',desc:'Optimize body composition',avatar:'⚡',cls:'Metabolic Mage',color:'#F87171'},
+  {id:'recovery',icon:'🌿',name:'Recovery & Longevity',desc:'Heal faster, live longer',avatar:'🌱',cls:'Restoration Sage',color:'#4ADE80'},
+  {id:'performance',icon:'⚡',name:'Athletic Performance',desc:'Speed, endurance & output',avatar:'🦅',cls:'Peak Conduit',color:'#60A5FA'},
+  {id:'hormones',icon:'🧬',name:'Hormone Optimization',desc:'Balance and vitality',avatar:'🔬',cls:'Endocrine Oracle',color:'#C084FC'},
+  {id:'cognitive',icon:'🧠',name:'Cognitive Enhancement',desc:'Focus, clarity & memory',avatar:'🌀',cls:'Nootropic Adept',color:'#2DD4BF'}
+];
+const EXPERIENCE = [
+  {id:'beginner',name:'Beginner',desc:'New to compounds'},
+  {id:'intermediate',name:'Intermediate',desc:'Some experience'},
+  {id:'advanced',name:'Advanced',desc:'Research-level'}
+];
+const COMPOUNDS = [
+  {id:'bpc157',name:'BPC-157',type:'peptide',tagline:'The Wolverine peptide',pos:['Tendon repair','Gut healing','Anti-inflammation','Nerve regeneration'],neg:['Limited human trials','Research only'],mech:'Gastric pentadecapeptide that upregulates GH receptors and promotes angiogenesis in damaged tissue.',research:'Extensively studied in rodent models for musculoskeletal and GI healing. Human data limited to case reports.',hl:'~30 min (systemic)',goals:['recovery','performance','muscle']},
+  {id:'tb500',name:'TB-500 (Thymosin β4)',type:'peptide',tagline:'Systemic tissue restoration',pos:['Systemic healing','Reduces inflammation','Muscle repair','Cardiac protection'],neg:['Potential oncogenic concern','Banned in sport'],mech:'Upregulates actin polymerization and cell migration — promotes wound healing at a cellular level.',research:'Used clinically in wound care research. Banned by WADA due to performance enhancement potential.',hl:'~30-60 min',goals:['recovery','performance']},
+  {id:'ghrp6',name:'GHRP-6',type:'peptide',tagline:'GH release stimulator',pos:['GH pulse stimulation','Appetite increase','Anti-catabolism','Immune support'],neg:['Elevates cortisol','Elevates prolactin','Hunger side effect'],mech:'Ghrelin mimetic that stimulates pituitary GH release through the GHS-R receptor.',research:'Well-studied secretagogue. Commonly combined with GHRH analogs for synergistic GH pulse research.',hl:'~15-60 min',goals:['muscle','fat','performance']},
+  {id:'ipamorelin',name:'Ipamorelin',type:'peptide',tagline:'Clean GH release, no cortisol',pos:['Selective GH release','No cortisol spike','Sleep quality','Lean mass support'],neg:['Research compound','Mild water retention'],mech:'Selective ghrelin receptor agonist with minimal effect on cortisol or prolactin compared to GHRP-6.',research:'Favorable safety profile in animal studies. Considered one of the most selective GH secretagogues researched.',hl:'~2 hours',goals:['muscle','fat','recovery','cognitive']},
+  {id:'cjc1295',name:'CJC-1295 / Mod GRF',type:'peptide',tagline:'Sustained GHRH analog',pos:['Prolonged GH release','Deep sleep','Lean composition','Anti-aging profile'],neg:['Water retention','Tingling/flushing','Not FDA approved'],mech:'GHRH analog binding albumin (DAC) or 30 min half-life (Mod GRF), amplifying pituitary GH secretion.',research:'Clinically explored for age-related GH decline. Often stacked with ipamorelin for additive GH pulse.',hl:'7-10 days (DAC) / 30 min (Mod GRF)',goals:['muscle','fat','recovery','performance']},
+  {id:'pt141',name:'PT-141 (Bremelanotide)',type:'peptide',tagline:'Central nervous system peptide',pos:['Libido enhancement','Melanocortin activation','CNS-mediated'],neg:['Nausea','Blood pressure increase','FDA approved only for HSDD'],mech:'Melanocortin receptor agonist (MC3R/MC4R) acting centrally on sexual arousal pathways — not vascular.',research:'FDA approved as Vyleesi for hypoactive sexual desire disorder in women. Researched for men as well.',hl:'~1-2 hours',goals:['hormones']},
+  {id:'semax',name:'Semax',type:'peptide',tagline:'Neurotrophin booster',pos:['BDNF upregulation','Focus & memory','Neuroprotection','Mood support'],neg:['Nasal irritation','Limited Western trials','Varies by country'],mech:'ACTH/MSH analog increasing BDNF, NGF, with dopaminergic and serotonergic activity.',research:'Approved in Russia for stroke recovery. Extensive Eastern European research base. Intranasal use.',hl:'~20 min (intranasal)',goals:['cognitive','recovery']},
+  {id:'selank',name:'Selank',type:'peptide',tagline:'Anti-anxiety nootropic',pos:['Anxiolytic effect','Memory enhancement','Immune modulation','No dependence'],neg:['Limited Western data','Short shelf life','Nasal delivery'],mech:'Tuftsin analog modulating GABAergic and serotonergic systems, increasing BDNF expression.',research:'Approved in Russia for anxiety. Comparable to benzodiazepines in anxiolysis without addiction potential.',hl:'~8-10 min (plasma)',goals:['cognitive','recovery']},
+  {id:'humanin',name:'Humanin',type:'peptide',tagline:'Mitochondrial longevity peptide',pos:['Mitochondrial protection','Insulin sensitization','Neuroprotection','Anti-apoptotic'],neg:['Early-stage research','No human dosing established'],mech:'Mitochondrial-derived peptide activating STAT3 signaling, protecting against amyloid toxicity and metabolic stress.',research:'Discovered 2001; levels decline with age. Active longevity research target. Animal models very promising.',hl:'Unknown in humans',goals:['recovery','cognitive','hormones']},
+  {id:'fgl21',name:'FGF21 Analog',type:'peptide',tagline:'Metabolic master regulator',pos:['Insulin sensitization','Fat oxidation','Metabolic rate','Liver health'],neg:['Bone density concern','Research stage only'],mech:'FGF21 activates adiponectin, improves insulin signaling and promotes fatty acid oxidation in adipose tissue.',research:'Active clinical trial target for NASH and metabolic syndrome. Significant pharmaceutical interest.',hl:'~1-2 hours',goals:['fat','hormones']},
+  {id:'testosterone',name:'Testosterone',type:'steroid',tagline:'The foundational androgen',pos:['Muscle protein synthesis','Libido & wellbeing','Bone density','Red blood cell production'],neg:['Aromatizes to estrogen','Suppresses natural production','Cardiovascular risk','Requires PCT'],mech:'Binds androgen receptor (AR) and estrogen receptor (via aromatization). Primary male sex hormone regulating anabolism, libido, and secondary characteristics.',research:'Extensively studied. Medical uses: hypogonadism, TRT, HRT. Most researched androgen in history.',hl:'Enanthate ~8d / Propionate ~2d / Undecanoate ~21d',goals:['muscle','performance','hormones']},
+  {id:'nandrolone',name:'Nandrolone (Deca)',type:'steroid',tagline:'Joint-friendly mass builder',pos:['Joint lubrication','Lean mass gains','Collagen synthesis','Low androgenic sides'],neg:['Progestin activity','Libido suppression','Long detection time','HPTA suppression'],mech:'19-nor testosterone derivative with high anabolic-to-androgenic ratio. Binds AR and progesterone receptor.',research:'Medically used for anemia and muscle-wasting diseases. One of the most researched anabolic steroids.',hl:'~6-12 days (decanoate)',goals:['muscle','recovery']},
+  {id:'anavar',name:'Oxandrolone (Anavar)',type:'steroid',tagline:'Mild oral, strength focused',pos:['Strength without bulk','Low androgenic profile','Minimal aromatization','Muscle preservation'],neg:['Liver stress (oral)','SHBG suppression','Lipid impact','Expensive'],mech:'DHT-derived oral steroid with very low androgenic activity. Increases phosphocreatine synthesis.',research:'FDA approved for weight gain after illness, bone pain in osteoporosis, and pediatric burn recovery.',hl:'~9-10 hours (oral)',goals:['fat','performance','muscle']},
+  {id:'masteron',name:'Drostanolone (Masteron)',type:'steroid',tagline:'The contest hardener',pos:['Cosmetic hardness','Anti-estrogenic properties','Strength increase','DHT derivative'],neg:['Hair loss risk','High androgenicity','Not for bulking'],mech:'DHT derivative inhibiting aromatase locally, reducing estrogen conversion and creating a dry, hard physique.',research:'Originally developed as breast cancer treatment. Highly popular in competitive physique sports.',hl:'~4.5 days (enanthate)',goals:['fat','performance']},
+  {id:'primobolan',name:'Methenolone (Primobolan)',type:'steroid',tagline:'The clean & safe classic',pos:['Lean quality gains','Low side effects','No aromatization','Immune modulation'],neg:['Mild anabolism','Expensive','Oral form liver toxic','Often counterfeited'],mech:'DHT-based steroid with high AR affinity. Low suppression, minimal estrogen conversion.',research:'Used medically for muscle wasting and immune disorders. Legendary pre-contest cutting compound.',hl:'~4-5 days (injectable)',goals:['muscle','fat','performance']},
+  {id:'dhea',name:'DHEA',type:'steroid',tagline:'Adrenal precursor hormone',pos:['Testosterone precursor','Cortisol balance','Mood & energy','OTC in US'],neg:['Variable conversion','Estrogenic in women','Acne possible'],mech:'Endogenous prohormone produced by adrenal glands. Converts to androgens and estrogens via peripheral enzymes.',research:'Widely studied for aging, adrenal insufficiency, and lupus. FDA-regulated as dietary supplement in US.',hl:'~12 hours',goals:['hormones','recovery','cognitive']},
+  {id:'boldenone',name:'Boldenone (Equipoise)',type:'steroid',tagline:'Slow & steady mass builder',pos:['Lean quality gains','Appetite stimulation','RBC production','Low estrogenicity'],neg:['Long ester — long suppression','Slow onset','Anxiety possible'],mech:'Testosterone derivative with double bond reducing androgenic and estrogenic activity. Strong erythropoietic effect.',research:'Veterinary anabolic widely studied in athletic contexts. Slow but high-quality lean mass gains reported.',hl:'~14 days (undecylenate)',goals:['muscle','performance']},
+  {id:'mk677',name:'MK-677 (Ibutamoren)',type:'sarm',tagline:'Oral GH secretagogue',pos:['Increases IGF-1 & GH','Deep sleep quality','Lean mass preservation','Skin & hair'],neg:['Water retention','Appetite surge','Insulin resistance risk','Not a true SARM'],mech:'Oral ghrelin mimetic stimulating GH release from the pituitary without suppressing natural testosterone.',research:'Clinical trials for GH deficiency and muscle wasting in elderly. Not FDA approved but extensively studied.',hl:'~24 hours',goals:['muscle','recovery','cognitive','fat']},
+  {id:'rad140',name:'RAD-140 (Testolone)',type:'sarm',tagline:'Highly anabolic SARM',pos:['Strong anabolic activity','Neuroprotective','No aromatization','Bone density'],neg:['Testosterone suppression','Liver stress reports','Research compound only','No long-term data'],mech:'Selective androgen receptor modulator with high AR affinity. Researched for breast cancer and muscle wasting.',research:'Preclinical research shows neuroprotection and strong anabolic effects. Phase 1 human trials conducted.',hl:'~16-20 hours',goals:['muscle','performance']},
+  {id:'lgd4033',name:'LGD-4033 (Ligandrol)',type:'sarm',tagline:'Mass & strength SARM',pos:['Significant lean mass gains','Bone density','Strength increase','Oral dosing'],neg:['Testosterone suppression','Liver enzyme elevation','WADA banned','Limited human data'],mech:'High affinity selective AR modulator with strong selectivity for muscle and bone vs prostate.',research:'Phase 1 human trials showed lean mass gains. Ligand Pharmaceuticals origin compound.',hl:'~24-36 hours',goals:['muscle','performance']},
+  {id:'ostarine',name:'Ostarine (MK-2866)',type:'sarm',tagline:'The mildest & most studied SARM',pos:['Muscle preservation','Joint support','Fat loss aid','Mild suppression'],neg:['Still suppresses testosterone','Not FDA approved','Liver risk at high dose'],mech:'First SARM to enter Phase 2/3 trials. Good safety profile for muscle preservation in cancer cachexia.',research:'Most studied SARM. Multiple phase 2 trials for muscle wasting and osteoporosis. Furthest along clinically.',hl:'~24 hours',goals:['muscle','fat','recovery']},
+  {id:'cardarine',name:'Cardarine (GW-501516)',type:'sarm',tagline:'Endurance & fat oxidation (not a true SARM)',pos:['Dramatic endurance boost','Fat oxidation','PPAR-delta activation','Lipid profile'],neg:['Trials TERMINATED — cancer in animals','Very high risk profile','Misclassified as SARM'],mech:'PPAR-delta agonist (not AR-targeting). Upregulates fat oxidation genes and dramatically enhances endurance.',research:'GSK trials TERMINATED due to rapid cancer development in all animal models at human-equivalent doses.',hl:'~24 hours',goals:['fat','performance']},
+  {id:'sr9009',name:'SR-9009 (Stenabolic)',type:'sarm',tagline:'Rev-Erb / circadian modulator',pos:['Metabolic rate increase','Circadian modulation','Fat oxidation','Endurance'],neg:['Oral bioavailability debated','Research only','Short half-life'],mech:'Rev-Erb alpha/beta agonist modulating circadian clock genes, increasing mitochondrial biogenesis and fat metabolism.',research:'Fascinating circadian biology compound. Animal research promising; human oral bioavailability debated.',hl:'~4-6 hours',goals:['fat','performance','recovery']}
+];
+const QUIZ = [
+  {q:'Which peptide is known as "the Wolverine peptide" for its healing properties?',opts:['TB-500','BPC-157','Semax','Ipamorelin'],c:1,exp:'BPC-157 (Body Protection Compound-157) is derived from gastric juice and has remarkable tissue repair properties in rodent studies, earning its nickname for rapid healing effects.'},
+  {q:'What is the primary mechanism of action for GHRP-6?',opts:['PPAR-delta activation','Androgen receptor binding','Ghrelin receptor agonism stimulating GH release','Inhibiting aromatase enzyme'],c:2,exp:'GHRP-6 is a ghrelin mimetic — it binds GHS-R (growth hormone secretagogue receptor), triggering a GH pulse from the pituitary gland.'},
+  {q:'Which of the following is NOT a true SARM (Selective Androgen Receptor Modulator)?',opts:['Ostarine','RAD-140','Cardarine (GW-501516)','LGD-4033'],c:2,exp:'Cardarine is a PPAR-delta agonist, not an androgen receptor modulator. It\'s commonly miscategorized as a SARM but acts on entirely different receptors.'},
+  {q:'Testosterone Enanthate has a half-life of approximately:',opts:['2 days','8 days','24 hours','30 days'],c:1,exp:'Testosterone Enanthate has a half-life of approximately 7-8 days due to its enanthate ester chain, which slows release from the injection depot.'},
+  {q:'Which peptide is FDA-approved as "Vyleesi" for hypoactive sexual desire disorder?',opts:['Semax','BPC-157','PT-141 (Bremelanotide)','Selank'],c:2,exp:'PT-141 (bremelanotide) was FDA approved as Vyleesi in 2019 for HSDD in premenopausal women. It acts on melanocortin receptors in the CNS rather than the vascular system.'},
+  {q:'Why were GW-501516 (Cardarine) clinical trials terminated by GSK?',opts:['Lack of efficacy','Rapid cancer development in animal models','Patent expiration','Cost of manufacture'],c:1,exp:'GSK terminated Cardarine trials after accelerated cancer development across multiple organs in animal studies at human-equivalent doses. High-risk research compound.'},
+  {q:'Ipamorelin is preferred over GHRP-6 primarily because:',opts:['It is stronger','It does not elevate cortisol or prolactin','It has a longer half-life','It is orally active'],c:1,exp:'Ipamorelin is highly selective — it stimulates GH release without significantly raising cortisol or prolactin, which are undesirable side effects commonly seen with GHRP-6.'},
+  {q:'What does "SARM" stand for?',opts:['Selective Androgen Receptor Modulator','Steroid Anabolic Research Molecule','Synthetic Amino Release Mechanism','Selective Anti-Resorption Medication'],c:0,exp:'SARMs are Selective Androgen Receptor Modulators — designed to target androgen receptors in specific tissues (muscle, bone) while minimizing effects elsewhere (prostate, skin).'},
+  {q:'Which compound is a mitochondrial-derived peptide studied for longevity?',opts:['Semax','Humanin','Selank','FGF21'],c:1,exp:'Humanin is encoded within mitochondrial DNA. Its levels decline with aging, and it\'s an active longevity research target for protective effects against metabolic and neurological stress.'},
+  {q:'Nandrolone (Deca) is classified as a:',opts:['DHT derivative','19-nor testosterone derivative','PPAR-delta agonist','DHEA metabolite'],c:1,exp:'Nandrolone is a 19-nortestosterone derivative — a hydrogen atom is removed at position 19 of the testosterone molecule, resulting in lower androgenicity and progesterone-like activity.'},
+  {q:'Which SARM has the most extensive human clinical trial data?',opts:['RAD-140','LGD-4033','Ostarine (MK-2866)','MK-677'],c:2,exp:'Ostarine has progressed furthest in clinical development, with Phase 2 and 3 trials for muscle wasting and osteoporosis, making it the most clinically studied SARM.'},
+  {q:'MK-677 (Ibutamoren) stimulates GH release without:',opts:['Affecting IGF-1','Affecting sleep quality','Suppressing natural testosterone','Causing water retention'],c:2,exp:'MK-677 is unique as an oral GH secretagogue — it significantly raises GH and IGF-1 without suppressing the HPT axis or natural testosterone production.'}
+];
+const MATCH_PAIRS = [
+  {compound:'BPC-157',effect:'Accelerates tendon & gut healing'},
+  {compound:'Ipamorelin',effect:'Selective GH release (no cortisol)'},
+  {compound:'Cardarine',effect:'PPAR-delta agonist / endurance'},
+  {compound:'PT-141',effect:'CNS-mediated libido enhancement'},
+  {compound:'Semax',effect:'BDNF upregulation & cognition'},
+  {compound:'Humanin',effect:'Mitochondrial longevity protection'}
+];
+
+// =================== STATE ===================
+let state = {goal:null,exp:null,xp:0,compounds:0,quizzes:0,matches:0};
+let quizData = {qs:[],idx:0,score:0,done:false};
+let matchData = {selL:null,selR:null,matched:0};
+
+// =================== INIT ===================
+(function init(){
+  buildGoalGrid();
+  buildExpRow();
+  buildParticles();
+})();
+
+function buildGoalGrid(){
+  const g = document.getElementById('goal-grid');
+  GOALS.forEach(gl=>{
+    const d=document.createElement('div');
+    d.className='goal-card'; d.dataset.id=gl.id;
+    d.innerHTML=`<span class="gc-icon">${gl.icon}</span><div class="gc-name">${gl.name}</div><div class="gc-desc">${gl.desc}</div><div class="gc-check">✓</div>`;
+    d.onclick=()=>{document.querySelectorAll('.goal-card').forEach(x=>x.classList.remove('selected'));d.classList.add('selected');state.goal=gl.id;checkReady();};
+    g.appendChild(d);
+  });
+}
+
+function buildExpRow(){
+  const e=document.getElementById('exp-row');
+  EXPERIENCE.forEach(ex=>{
+    const d=document.createElement('div');
+    d.className='exp-card'; d.dataset.id=ex.id;
+    d.innerHTML=`<div class="ec-name">${ex.name}</div><div class="ec-desc">${ex.desc}</div>`;
+    d.onclick=()=>{document.querySelectorAll('.exp-card').forEach(x=>x.classList.remove('selected'));d.classList.add('selected');state.exp=ex.id;checkReady();};
+    e.appendChild(d);
+  });
+}
+
+function checkReady(){
+  document.getElementById('btn-begin').disabled=!(state.goal&&state.exp);
+}
+
+function beginJourney(){
+  const g=GOALS.find(x=>x.id===state.goal);
+  document.getElementById('char-avatar').textContent=g.avatar;
+  document.getElementById('char-name').textContent=g.cls;
+  document.getElementById('char-class').textContent=`${EXPERIENCE.find(x=>x.id===state.exp).name} · ${g.name} Path`;
+  showScreen('screen-hub');
+  document.getElementById('nav-xp').style.display='flex';
+  document.getElementById('nav-hub-btn').style.display='block';
+  updateNavXP();
+}
+
+// =================== SCREEN ROUTING ===================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+  if(id==='screen-vault') buildVault();
+}
+
+// =================== VAULT ===================
+function buildVault(){
+  if(!state.goal) return;
+  const g=GOALS.find(x=>x.id===state.goal);
+  document.getElementById('vault-title').textContent=`Compounds for: ${g.name}`;
+  const relevant=COMPOUNDS.filter(c=>c.goals.includes(state.goal));
+  const types=[...new Set(relevant.map(c=>c.type))];
+  let activeType=types[0];
+  function renderTabs(){
+    const tabs=document.getElementById('type-tabs'); tabs.innerHTML='';
+    types.forEach(t=>{
+      const d=document.createElement('div');
+      d.className='type-tab'+(t===activeType?' active':'');
+      d.textContent={peptide:'Peptides',steroid:'Steroids',sarm:'SARMs & Research'}[t]||t;
+      d.onclick=()=>{activeType=t;renderTabs();renderList();};
+      tabs.appendChild(d);
+    });
+  }
+  function renderList(){
+    const list=document.getElementById('vault-list'); list.innerHTML='';
+    const comps=relevant.filter(c=>c.type===activeType);
+    if(!comps.length){list.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-dim);font-style:italic">No compounds of this type for your goal path.</div>';return;}
+    comps.forEach(c=>{
+      const card=document.createElement('div');
+      card.className='compound-card';
+      card.innerHTML=`
+        <div class="compound-head">
+          <div class="compound-left">
+            <div class="compound-name">${c.name}</div>
+            <div class="compound-tagline">${c.tagline}</div>
+          </div>
+          <div class="compound-right">
+            <span class="type-badge badge-${c.type}">${c.type.toUpperCase()}</span>
+            <div class="expand-icon">⌄</div>
+          </div>
+        </div>
+        <div class="compound-body">
+          <div class="compound-inner">
+            <div class="detail-grid">
+              <div><div class="di-label">Mechanism</div><div class="di-value">${c.mech}</div></div>
+              <div><div class="di-label">Half-Life</div><div class="di-value">${c.hl}</div></div>
+            </div>
+            <div class="di-label" style="margin-bottom:8px">Effects & Considerations</div>
+            <div class="effects-wrap">
+              ${c.pos.map(e=>`<span class="effect-chip chip-pos">${e}</span>`).join('')}
+              ${c.neg.map(e=>`<span class="effect-chip chip-neg">${e}</span>`).join('')}
+            </div>
+            <div class="edu-box">${c.research}</div>
+          </div>
+        </div>
+      `;
+      card.querySelector('.compound-head').onclick=()=>{
+        const was=card.classList.contains('expanded');
+        if(!was){gainXP(10);state.compounds++;updateStats();showToast('+10 XP — Compound studied!');}
+        card.classList.toggle('expanded');
+      };
+      list.appendChild(card);
+    });
+  }
+  renderTabs(); renderList();
+}
+
+// =================== QUIZ ===================
+function launchQuiz(){
+  const pool=[...QUIZ].sort(()=>Math.random()-0.5).slice(0,5);
+  quizData={qs:pool,idx:0,score:0,done:false};
+  showScreen('screen-quiz');
+  renderQ();
+}
+
+function renderQ(){
+  const q=quizData.qs[quizData.idx];
+  document.getElementById('q-num').textContent=quizData.idx+1;
+  document.getElementById('qpfill').style.width=((quizData.idx+1)/5*100)+'%';
+  document.getElementById('btn-next').classList.remove('show');
+  document.getElementById('quiz-fb').classList.remove('show','correct','wrong');
+  document.getElementById('quiz-fb').textContent='';
+  document.getElementById('quiz-q').textContent=q.q;
+  const opts=document.getElementById('quiz-opts'); opts.innerHTML='';
+  const letters=['A','B','C','D'];
+  q.opts.forEach((o,i)=>{
+    const d=document.createElement('div');
+    d.className='quiz-opt'; d.dataset.i=i;
+    d.innerHTML=`<div class="opt-letter">${letters[i]}</div><span>${o}</span>`;
+    d.onclick=()=>answerQ(i);
+    opts.appendChild(d);
+  });
+  quizData.done=false;
+}
+
+function answerQ(idx){
+  if(quizData.done) return;
+  quizData.done=true;
+  const q=quizData.qs[quizData.idx];
+  document.querySelectorAll('.quiz-opt').forEach(o=>{o.classList.add('disabled');o.onclick=null;});
+  const fb=document.getElementById('quiz-fb');
+  if(idx===q.c){
+    document.querySelectorAll('.quiz-opt')[idx].classList.add('correct');
+    fb.textContent='✓ Correct! '+q.exp; fb.className='quiz-feedback show correct';
+    quizData.score++; gainXP(20); showToast('+20 XP — Correct!');
+  } else {
+    document.querySelectorAll('.quiz-opt')[idx].classList.add('wrong');
+    document.querySelectorAll('.quiz-opt')[q.c].classList.add('correct');
+    fb.textContent='✗ '+q.exp; fb.className='quiz-feedback show wrong';
+    gainXP(5);
+  }
+  const btn=document.getElementById('btn-next');
+  btn.classList.add('show');
+  btn.textContent=quizData.idx<4?'NEXT ›':'VIEW RESULTS ›';
+}
+
+function nextQ(){
+  if(quizData.idx<4){quizData.idx++;renderQ();}
+  else {
+    state.quizzes++; updateStats();
+    const pts=quizData.score*20; gainXP(pts);
+    const msg=quizData.score>=4?'⚔️ Masterful performance! You wield compound knowledge like a seasoned biohacker.':quizData.score>=2?'📖 Solid foundation. Keep studying the vault to deepen your mastery.':'🔬 Knowledge is forged through repetition — revisit the Compound Vault.';
+    showResults('Knowledge Trial Complete',`${quizData.score} of 5 correct`,pts,msg);
+  }
+}
+
+// =================== MATCH ===================
+function launchMatch(){
+  matchData={selL:null,selR:null,matched:0};
+  showScreen('screen-match');
+  document.getElementById('match-count').textContent='0';
+  document.getElementById('btn-match-done').classList.remove('show');
+  const shuffR=[...MATCH_PAIRS].sort(()=>Math.random()-0.5).map(p=>p.effect);
+  const L=document.getElementById('match-left'); L.innerHTML='';
+  const R=document.getElementById('match-right'); R.innerHTML='';
+  MATCH_PAIRS.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='match-item'; d.textContent=p.compound; d.dataset.compound=p.compound;
+    d.onclick=()=>pickLeft(d); L.appendChild(d);
+  });
+  shuffR.forEach(eff=>{
+    const d=document.createElement('div');
+    d.className='match-item'; d.textContent=eff; d.dataset.effect=eff;
+    d.onclick=()=>pickRight(d); R.appendChild(d);
+  });
+}
+
+function pickLeft(el){
+  if(el.classList.contains('matched')) return;
+  document.querySelectorAll('#match-left .match-item').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected'); matchData.selL=el; tryMatch();
+}
+function pickRight(el){
+  if(el.classList.contains('matched')) return;
+  document.querySelectorAll('#match-right .match-item').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected'); matchData.selR=el; tryMatch();
+}
+function tryMatch(){
+  if(!matchData.selL||!matchData.selR) return;
+  const c=matchData.selL.dataset.compound, e=matchData.selR.dataset.effect;
+  const pair=MATCH_PAIRS.find(p=>p.compound===c);
+  if(pair&&pair.effect===e){
+    matchData.selL.classList.remove('selected'); matchData.selL.classList.add('matched');
+    matchData.selR.classList.remove('selected'); matchData.selR.classList.add('matched');
+    matchData.matched++; document.getElementById('match-count').textContent=matchData.matched;
+    gainXP(15); showToast('+15 XP — Match!');
+    if(matchData.matched===MATCH_PAIRS.length) document.getElementById('btn-match-done').classList.add('show');
+  } else {
+    matchData.selL.classList.add('flash-wrong'); matchData.selR.classList.add('flash-wrong');
+    setTimeout(()=>{matchData.selL&&matchData.selL.classList.remove('flash-wrong','selected');matchData.selR&&matchData.selR.classList.remove('flash-wrong','selected');},600);
+  }
+  matchData.selL=null; matchData.selR=null;
+}
+function matchFinish(){
+  state.matches++; updateStats(); gainXP(90);
+  showResults('Match Complete','All 6 compounds identified',90,'🔮 Precise pattern recognition. The secrets of the compounds yield to your discipline.');
+}
+
+// =================== RESULTS ===================
+function showResults(title,sub,pts,msg){
+  document.getElementById('res-title').textContent=title;
+  document.getElementById('res-sub').textContent=sub;
+  document.getElementById('res-pts').textContent=pts;
+  document.getElementById('res-msg').textContent=msg;
+  showScreen('screen-results');
+}
+
+// =================== XP & STATS ===================
+function gainXP(amt){
+  state.xp=Math.min(state.xp+amt,999);
+  const pct=Math.min((state.xp/300)*100,100);
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-text').textContent=state.xp;
+  updateNavXP();
+}
+function updateNavXP(){ document.getElementById('nav-xp-val').textContent=state.xp; }
+function updateStats(){
+  document.getElementById('s-compounds').textContent=state.compounds;
+  document.getElementById('s-quizzes').textContent=state.quizzes;
+  document.getElementById('s-matches').textContent=state.matches;
+}
+
+// =================== TOAST ===================
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// =================== PARTICLES ===================
+function buildParticles(){
+  const c=document.getElementById('particles');
+  if(!c) return;
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.cssText=`left:${Math.random()*100}%;top:${40+Math.random()*60}%;animation-duration:${4+Math.random()*8}s;animation-delay:${Math.random()*6}s;`;
+    c.appendChild(p);
+  }
+}
+</script>
+</body>
+</html>
